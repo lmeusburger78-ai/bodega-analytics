@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bodega</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F2F2;--bg2:#EAE9E9;--ink:#201E1D;--mut:#57534F;--line:#D7D3D3;--acc:#DD2B0F}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;font-size:16px;line-height:1.45}
+.mono{font-family:"IBM Plex Mono",monospace}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--ink);background:var(--bg);position:sticky;top:0;z-index:5}
+.logo{font-weight:800;letter-spacing:.04em}
+.proto{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--mut)}
+main{max-width:980px;margin:0 auto;padding:24px 20px 120px}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px;font-weight:800}
+h2{font-size:22px;margin:0 0 6px;font-weight:800}
+p.lead{color:var(--mut);margin:0 0 20px}
+.step{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--mut);margin-bottom:10px}
+.bar{height:3px;background:var(--line);margin-bottom:22px}.bar i{display:block;height:3px;background:var(--ink)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--bg);border:1px solid var(--ink);padding:12px 22px;font-weight:600}
+.btn:hover{background:var(--acc);border-color:var(--acc)}
+.btn:disabled{background:var(--line);border-color:var(--line);color:var(--mut);cursor:not-allowed}
+.btn.sec{background:transparent;color:var(--ink)}.btn.sec:hover{background:var(--bg2);color:var(--ink);border-color:var(--ink)}
+.opts{display:grid;gap:8px;margin:16px 0 22px}
+.opt{border:1px solid var(--ink);background:var(--bg);padding:13px 16px;text-align:left;display:flex;justify-content:space-between;gap:12px}
+.opt.on{background:var(--ink);color:var(--bg)}
+.opt small{color:var(--mut);display:block}.opt.on small{color:var(--line)}
+.opt.dis{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;font-size:14px;color:var(--mut);margin:14px 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:8px 0 14px}
+.tab{border:1px solid var(--ink);background:var(--bg);padding:6px 12px;white-space:nowrap;font-size:14px}
+.tab.on{background:var(--ink);color:var(--bg)}
+input[type=search],input[type=text],input[type=email]{width:100%;padding:11px 12px;border:1px solid var(--ink);background:#fff;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:14px}
+.card{border:1px solid var(--ink);background:#fff;padding:12px}
+.card h3{margin:0 0 8px;font-size:17px}
+.var{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid var(--line);margin-bottom:5px;cursor:pointer;font-size:14px}
+.var.on{border-color:var(--ink);background:var(--bg2)}
+.var .t{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--acc);display:block}
+.var .p{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty button{width:34px;height:34px;border:1px solid var(--ink);background:var(--bg)}
+.cartbar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:6}
+.cartbar .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.cartbar .btn:disabled{background:#57534F;color:#D7D3D3;border-color:#57534F}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.r,th.r{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.slots{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 16px}
+.slot{border:1px solid var(--ink);background:var(--bg);padding:6px 10px;font-family:"IBM Plex Mono",monospace;font-size:13px}
+.slot.on{background:var(--ink);color:var(--bg)}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--mut);margin:12px 0}
+.disc{font-size:12px;color:var(--mut);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+#cb{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--ink);padding:14px 20px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px}
+#cb[hidden]{display:none}
+#cb p{margin:0;max-width:640px;color:var(--mut)}#cb a{color:var(--ink)}
+footer{max-width:980px;margin:0 auto;padding:0 20px 90px;font-size:13px;color:var(--mut)}footer a{color:var(--mut);margin-right:14px;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<header><span class="logo">BODEGA</span></header>
+<main id="app"></main>
+<footer><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a onclick="cbShow()">Cookie-Einstellungen</a></footer>
+<div id="cb" hidden></div>
+<script>
+const CHAINS={billa:'Billa',spar:'Spar',hofer:'Hofer'};
+const SURCHARGE=6.50, MINORDER=25, LEAD_H=2, SLOT_MIN=20;
+const REGIONS=[{k:'wien',l:'Wien'},{k:'ibk',l:'Innsbruck'},{k:'vlbg',l:'Vorarlberg'}];
+const SHIFT_H=[5*60,22*60+40];
+const STATIONS=[
+ {id:'wb',r:'wien',t:'verkehr',name:'Wien Westbahnhof',bez:'1150 / 1070'},
+ {id:'hbf',r:'wien',t:'verkehr',name:'Wien Hauptbahnhof',bez:'1100'},
+ {id:'wm',r:'wien',t:'verkehr',name:'Wien Mitte',bez:'1030'},
+ {id:'ps',r:'wien',t:'verkehr',name:'Praterstern',bez:'1020'},
+ {id:'kp',r:'wien',t:'uni',name:'Karlsplatz (TU Wien)',bez:'1040 / 1010'},
+ {id:'sto',r:'wien',t:'uni',name:'Schottentor (Universität Wien)',bez:'1010 / 1090'},
+ {id:'wu',r:'wien',t:'uni',name:'WU Campus (Messe Prater)',bez:'1020'},
+ {id:'akh',r:'wien',t:'schicht',name:'AKH Wien (Michelbeuern)',bez:'1090'},
+ {id:'vic',r:'wien',t:'buero',name:'Kaisermühlen VIC',bez:'1220'},
+ {id:'erd',r:'wien',t:'buero',name:'Erdberg',bez:'1030'},
+ {id:'ase',r:'wien',t:'buero',name:'Aspern Seestadt',bez:'1220'},
+ {id:'fl',r:'wien',t:'verkehr',name:'Floridsdorf Bahnhof',bez:'1210'},
+ {id:'md',r:'wien',t:'verkehr',name:'Meidling Bahnhof',bez:'1120'},
+ {id:'hh',r:'wien',t:'verkehr',name:'Hütteldorf Bahnhof',bez:'1140'},
+ {id:'ht',r:'wien',t:'verkehr',name:'Hietzing',bez:'1130'},
+ {id:'si',r:'wien',t:'verkehr',name:'Simmering',bez:'1110'},
+ {id:'ibhbf',r:'ibk',t:'sport',name:'Innsbruck Hauptbahnhof (Südtiroler Platz)',bez:'6020'},
+ {id:'ibmp',r:'ibk',t:'sport',name:'Innsbruck Marktplatz',bez:'6020'},
+ {id:'ibuni',r:'ibk',t:'uni',name:'Innsbruck Universität (Innrain)',bez:'6020'},
+ {id:'ibtiv',r:'ibk',t:'sport',name:'Innsbruck Olympiaworld und Tivoli',bez:'6020'},
+ {id:'ibhun',r:'ibk',t:'sport',name:'Innsbruck Congress (Hungerburgbahn)',bez:'6020'},
+ {id:'bregbhf',r:'vlbg',t:'schicht',name:'Bregenz Bahnhof',bez:'6900'},
+ {id:'wolf',r:'vlbg',t:'schicht',name:'Wolfurt',bez:'6922'},
+ {id:'dobhf',r:'vlbg',t:'schicht',name:'Dornbirn Bahnhof',bez:'6850'},
+ {id:'hard',r:'vlbg',t:'schicht',name:'Hard',bez:'6971'},
+ {id:'hoe',r:'vlbg',t:'schicht',name:'Höchst',bez:'6973'},
+ {id:'nenz',r:'vlbg',t:'schicht',name:'Nenzing',bez:'6710'}
+];
+const QS=[
+ {k:'q1',t:'Worauf achtest du beim Lebensmitteleinkauf besonders?',s:'Bis zu 2 Antworten.',max:2,o:['Niedriger Preis','Qualität und Frische','Regionale Produkte','Zeitersparnis','Große Auswahl','Nähe zum Wohnort','Bio','Anderes']},
+ {k:'q2',t:'Was stört dich beim Einkaufen am meisten?',s:'Bis zu 2 Antworten.',max:2,o:['Öffnungszeiten','Wartezeit an der Kassa','Hohe Preise','Einkäufe tragen','Hoher Zeitaufwand','Überfüllte Geschäfte','Ich kann online die Frische nicht beurteilen','Anderes']},
+ {k:'q3',t:'Wie würdest du am liebsten einkaufen?',s:'Eine Antwort.',max:1,o:['Selbst im Geschäft','Online bestellen und im Geschäft abholen (Click and Collect)','An einer Abholstation in meiner Nähe abholen','Nach Hause liefern lassen']}
+];
+const S={step:0,ans:{q1:[],q2:[],q3:[]},chain:null,cat:null,search:'',sel:{},cart:{},del:null,station:null,region:'wien',day:null,slot:null,email:'',bezirk:'',consent:false,done:false};
+let DATA=null, IDX=null;
+const $=s=>document.querySelector(s);
+const eur=n=>n.toFixed(2).replace('.',',')+' EUR';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GA_ID='G-XXXXXXXXXX';
+let gaOn=false;
+function gaLoad(){
+  if(gaOn||!/^G-[A-Z0-9]{6,}$/.test(GA_ID)||GA_ID==='G-XXXXXXXXXX')return;
+  gaOn=true;
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag('js',new Date());gtag('config',GA_ID,{anonymize_ip:true});
+  const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc);
+  (Q.splice(0)).forEach(e=>gtag('event',e[0],e[1]));
+}
+const Q=[];const FIRED={};
+function track(name,params,once){
+  if(once){if(FIRED[name])return;FIRED[name]=1}
+  const p=Object.assign({chain:S.chain||undefined},params||{});
+  if(gaOn)gtag('event',name,p);else if(localStorage.getItem('bodega_cc')!=='no')Q.push([name,p]);
+}
+function cbShow(){const b=document.getElementById('cb');b.hidden=false;b.innerHTML='<p>Wir verwenden Google Analytics, um anonym auszuwerten, wie die Seite genutzt wird. Dafür werden Cookies gesetzt. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p><div class="row"><button class="btn" onclick="cbSet(\'yes\')">Akzeptieren</button><button class="btn" onclick="cbSet(\'no\')">Ablehnen</button></div>'}
+function cbSet(v){try{localStorage.setItem('bodega_cc',v)}catch(e){}document.getElementById('cb').hidden=true;if(v==='yes')gaLoad();else{Q.length=0}}
+(function(){let v=null;try{v=localStorage.getItem('bodega_cc')}catch(e){}if(v==='yes')gaLoad();else if(v!=='no')cbShow()})();
+const STEPN=['start','frage1','frage2','frage3','kette','produkte','warenkorb','zustellung','station_slot','abschluss'];
+const TOTAL=9;
+function head(n,t,l){return `<div class="step">Schritt ${n} von ${TOTAL}</div><div class="bar"><i style="width:${n/TOTAL*100}%"></i></div><h1>${t}</h1>${l?`<p class="lead">${l}</p>`:''}`}
+function build(){
+  IDX={};
+  for(const [kat,grp,ch,typ,prod,menge,preis] of DATA){
+    ((IDX[ch]=IDX[ch]||{})[kat]=IDX[ch][kat]||{});
+    (IDX[ch][kat][grp]=IDX[ch][kat][grp]||[]).push({typ,prod,menge,preis,id:ch+'|'+prod+'|'+menge});
+  }
+}
+function groups(){
+  const c=IDX[S.chain]||{};const out=[];
+  for(const kat of Object.keys(c)) for(const g of Object.keys(c[kat])) out.push({kat,g,v:c[kat][g]});
+  return out;
+}
+function cartList(){const m={};for(const gg of groups())for(const v of gg.v)m[v.id]=v;return Object.entries(S.cart).filter(([,q])=>q>0).map(([id,q])=>({...m[id],q}))}
+function total(){return cartList().reduce((a,x)=>a+x.preis*x.q,0)}
+function count(){return cartList().reduce((a,x)=>a+x.q,0)}
+function render(){
+  const a=$('#app');let h='';
+  if(S.step===0){
+    h=`<h1>Bodega</h1><p class="lead">Wocheneinkauf aus Billa, Spar oder Hofer bestellen und an einer Abholstation in Wien, Innsbruck oder Vorarlberg abholen.</p>
+    <button class="btn" onclick="go(1)">Start</button>`;
+  } else if(S.step<=3){
+    const q=QS[S.step-1];const cur=S.ans[q.k];
+    h=head(S.step,q.t,q.s)+`<div class="opts">`+q.o.map((o,i)=>`<button class="opt ${cur.includes(o)?'on':''}" onclick="pick('${q.k}',${i})">${esc(o)}</button>`).join('')+`</div>
+    <div class="row"><button class="btn sec" onclick="go(${S.step-1})">Zurück</button><button class="btn" onclick="go(${S.step+1})" ${cur.length?'':'disabled'}>Weiter</button><button class="btn sec" onclick="go(${S.step+1})">Überspringen</button></div>`;
+  } else if(S.step===4){
+    h=head(4,'Wo möchtest du einkaufen?','Du wählst eine Kette. Alle Preise entsprechen den regulären Preisen der Kette (Stand 01.12.2026, ohne Aktionen).')+`<div class="opts">`+
+    Object.entries(CHAINS).map(([k,n])=>{const cnt=groups().length&&0;const gs=Object.values(IDX[k]||{}).reduce((a,c)=>a+Object.keys(c).length,0);
+      return `<button class="opt ${S.chain===k?'on':''}" onclick="chain('${k}')"><span>${n}<small>${k==='hofer'?'Eingeschränktes Online-Sortiment, vor allem Kühlware, Süßes, Getränke, Snacks':'Breites Sortiment'}</small></span><span class="mono">${gs} Produkte</span></button>`}).join('')+`</div>
+    <div class="row"><button class="btn sec" onclick="go(3)">Zurück</button><button class="btn" onclick="go(5)" ${S.chain?'':'disabled'}>Weiter</button></div>`;
+  } else if(S.step===5){
+    const gs=groups();const cats=[...new Set(gs.map(x=>x.kat))];if(!S.cat||!cats.includes(S.cat))S.cat=cats[0];
+    const q=S.search.trim().toLowerCase();
+    const list=q?gs.filter(x=>x.g.toLowerCase().includes(q)||x.v.some(v=>v.prod.toLowerCase().includes(q))):gs.filter(x=>x.kat===S.cat);
+    h=head(5,'Produkte wählen',`${CHAINS[S.chain]}. Pro Produkt wählst du zwischen der günstigsten Variante, Bio oder einer Marke.`)+
+    `<input type="search" id="srch" placeholder="Produkt suchen" value="${esc(S.search)}" oninput="srch(this.value)">
+    ${q?'':`<div class="tabs">`+cats.map(c=>`<button class="tab ${c===S.cat?'on':''}" onclick="cat(this.dataset.c)" data-c="${esc(c)}">${esc(c)}</button>`).join('')+`</div>`}
+    <div class="grid">`+list.map(x=>card(x)).join('')+`</div>${list.length?'':'<p class="lead">Nichts gefunden.</p>'}
+    <div class="row" style="margin-top:20px"><button class="btn sec" onclick="go(4)">Zurück</button></div>
+    <div class="cartbar"><span>${count()} Artikel, <span class="mono">${eur(total())}</span>${total()<MINORDER&&count()?` <span class="mono" style="color:#D7D3D3">(Mindestbestellwert ${eur(MINORDER)})</span>`:''}</span><button class="btn" onclick="go(6)" ${total()>=MINORDER?'':'disabled'}>Zum Warenkorb</button></div>`;
+  } else if(S.step===6){
+    const l=cartList();
+    h=head(6,'Dein Warenkorb')+`<table><tr><th>Produkt</th><th class="r">Menge</th><th class="r">Preis</th></tr>`+l.map(x=>`<tr><td>${esc(x.prod)}<br><span class="mono" style="font-size:12px;color:var(--mut)">${esc(x.menge)}</span></td><td class="r">${x.q}</td><td class="r">${eur(x.preis*x.q)}</td></tr>`).join('')+`<tr><td><b>Summe</b></td><td></td><td class="r"><b>${eur(total())}</b></td></tr></table>
+    <div class="row" style="margin-top:20px"><button class="btn sec" onclick="go(5)">Weiter einkaufen</button><button class="btn" onclick="go(7)">Weiter zur Zustellung</button></div>`;
+  } else if(S.step===7){
+    const hd=S.chain==='billa';
+    h=head(7,'Wie möchtest du deine Bestellung erhalten?')+`<div class="opts">
+    <button class="opt ${S.del==='pickup'?'on':''}" onclick="del('pickup')"><span>Abholstation<small>Kostenlos. Bestellung mindestens ${LEAD_H} Stunden vorher.</small></span><span class="mono">0,00 EUR</span></button>
+    <button class="opt ${S.del==='home'?'on':''} ${hd?'':'dis'}" ${hd?'':'disabled'} onclick="del('home')"><span>Hauszustellung<small>${hd?`Lieferung mit Foodora in Wien, Billa-Sortiment. Bestellung mindestens ${LEAD_H} Stunden vorher.`:'Nur mit Billa-Sortiment und nur in Wien verfügbar.'}</small></span><span class="mono">+ ${eur(SURCHARGE)}</span></button></div>
+    <div class="row"><button class="btn sec" onclick="go(6)">Zurück</button><button class="btn" onclick="go(8)" ${S.del?'':'disabled'}>Weiter</button></div>`;
+  } else if(S.step===8){
+    const home=S.del==='home';
+    h=head(8,home?'Wann soll geliefert werden?':'Abholstation und Zeitfenster',home?'Die Adresse geben wir erst an, wenn der Service startet.':'Wähle eine Station und ein 20-Minuten-Fenster.');
+    if(!home)h+=`<div class="tabs">`+REGIONS.map(r=>`<button class="tab ${S.region===r.k?'on':''}" onclick="reg('${r.k}')">${r.l}</button>`).join('')+`</div><div class="opts">`+STATIONS.filter(s=>s.r===S.region).map(s=>`<button class="opt ${S.station===s.id?'on':''}" onclick="stn('${s.id}')"><span>${s.name}<small>${s.bez}</small></span></button>`).join('')+`</div><div class="note">Stationen sind Platzhalter und noch nicht final.</div>`;
+    const days=slotDays();
+    h+=`<div class="tabs">`+days.map(d=>`<button class="tab ${S.day===d.k?'on':''}" onclick="day('${d.k}')">${d.l}</button>`).join('')+`</div><div class="slots">`+
+    (days.find(d=>d.k===S.day)||days[0]).s.map(t=>`<button class="slot ${S.slot===t?'on':''}" onclick="slot('${t}')">${t}</button>`).join('')+`</div>
+    <div class="row"><button class="btn sec" onclick="go(7)">Zurück</button><button class="btn" onclick="go(9)" ${(home||S.station)&&S.slot?'':'disabled'}>Bestellung abschicken</button></div>`;
+  } else if(S.step===9){
+    const st=STATIONS.find(s=>s.id===S.station);
+    if(!S.bezirk&&st)S.bezirk=st.bez.split(' ')[0];
+    if(S.done){
+      h=`<h1>Danke!</h1><p class="lead">Wir melden uns, sobald Bodega bei dir startet.</p><h2>Weitersagen</h2><p class="lead">Kennst du jemanden in Wien, der auch Interesse hätte?</p><div class="row" style="margin-bottom:20px"><button class="btn" onclick="share('wa')">Per WhatsApp teilen</button><button class="btn sec" id="cp" onclick="share('copy')">Link kopieren</button></div><button class="btn sec" onclick="restart()">Von vorn beginnen</button>`;
+    } else {
+      h=`<div class="step">Schritt 9 von ${TOTAL}</div><div class="bar"><i style="width:100%"></i></div><h1>Leider noch nicht verfügbar</h1>
+      <p class="lead">Bodega ist noch nicht gestartet, deine Bestellung kann daher nicht ausgeführt werden. Danke, dass du den Einkauf trotzdem ausgefüllt hast. Das hilft uns, das Sortiment richtig zu planen.</p>
+      <h2>Als Erste:r informiert werden</h2><p class="lead">Trag dich ein, dann melden wir uns, sobald der Service in deiner Gegend verfügbar ist.</p>
+      <label>E-Mail<input type="email" id="em" value="${esc(S.email)}" oninput="S.email=this.value;upd()"></label><br><br>
+      <label>PLZ<input type="text" id="bz" value="${esc(S.bezirk)}" oninput="S.bezirk=this.value"></label>
+      <label class="chk"><input type="checkbox" ${S.consent?'checked':''} onchange="S.consent=this.checked;upd()"><span>Ich bin einverstanden, dass meine E-Mail-Adresse nur dafür verwendet wird, mich über den Start zu informieren. Ich kann das jederzeit widerrufen.</span></label>
+      <div class="row"><button class="btn" id="subm" onclick="signup(true)" disabled>Eintragen</button><button class="btn sec" onclick="signup(false)">Nein danke</button></div>`;
+    }
+  }
+  a.innerHTML=h;
+  if(S.step===9)upd();
+  if(S.step===5&&S.search){const e=$('#srch');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
+}
+function signup(yes){
+  if(yes){track('email_angemeldet',{bezirk:S.bezirk||'k.A.',zustellung:S.del});}
+  else{S.email='';track('email_abgelehnt',{})}
+  S.done=true;render();
+}
+function share(how){
+  const url=location.origin+location.pathname.replace(/[^\/]*$/,'')+'?utm_source=share&utm_medium=referral';
+  const txt='Bodega: Wocheneinkauf online bestellen und in Wien an einer Station abholen. Schau mal:';
+  track('weitersagen_klick',{kanal:how});
+  if(how==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(txt+' '+url),'_blank','noopener')}
+  else if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>{const b=document.getElementById('cp');if(b)b.textContent='Link kopiert'}).catch(()=>{window.prompt('Link kopieren:',url)})}else{window.prompt('Link kopieren:',url)}
+}
+function upd(){const b=$('#subm');if(b)b.disabled=!(/.+@.+\..+/.test(S.email)&&S.consent)}
+function card(x){
+  const sel=S.sel[x.g]??x.v[0].id;
+  const lbl={g:'Günstigste',b:'Bio',m:'Marke'};
+  return `<div class="card"><h3>${esc(x.g)}</h3>`+x.v.map(v=>`<div class="var ${sel===v.id?'on':''}" onclick="selv(this.dataset.g,this.dataset.i)" data-g="${esc(x.g)}" data-i="${esc(v.id)}"><span><span class="t">${lbl[v.typ]}</span>${esc(v.prod)}<br><span class="mono" style="font-size:12px;color:var(--mut)">${esc(v.menge)}</span></span><span class="p">${eur(v.preis)}</span></div>`).join('')+
+  `<div class="qty"><button onclick="qty(this.dataset.i,-1)" data-i="${esc(sel)}">-</button><span class="mono">${S.cart[sel]||0}</span><button onclick="qty(this.dataset.i,1)" data-i="${esc(sel)}">+</button></div></div>`;
+}
+function selv(g,i){S.sel[g]=i;render()}
+function qty(i,d){
+  S.cart[i]=Math.max(0,(S.cart[i]||0)+d);render();
+  if(d>0){track('in_den_warenkorb',{},false);track('erster_artikel',{},true);if(total()>=MINORDER)track('mindestwert_erreicht',{wert:+total().toFixed(2)},true)}
+}
+function srch(v){S.search=v;render();if(v.length>=3)track('suche_genutzt',{},true)}
+function cat(c){S.cat=c;render();window.scrollTo(0,0)}
+function pick(k,i){const q=QS.find(x=>x.k===k);const o=q.o[i];let c=S.ans[k];if(c.includes(o))c=c.filter(x=>x!==o);else{c=q.max===1?[o]:[...c,o];if(c.length>q.max)c=c.slice(-q.max)}S.ans[k]=c;render()}
+function chain(k){if(S.chain!==k){S.cart={};S.sel={};S.cat=null;if(k!=='billa'&&S.del==='home')S.del=null}S.chain=k;render();track('kette_gewaehlt',{kette:k})}
+function del(d){S.del=d;render();track('zustellung_gewaehlt',{zustellung:d,aufpreis:d==='home'?SURCHARGE:0})}
+function reg(r){S.region=r;if(S.station&&(STATIONS.find(x=>x.id===S.station)||{}).r!==r){S.station=null;S.slot=null}render();track('region_gewaehlt',{region:r})}
+function stn(i){const st=STATIONS.find(x=>x.id===i);S.station=i;const h=hours();if(S.slot){const [hh,mm]=S.slot.split(':').map(Number);const m=hh*60+mm;if(m<h[0]||m>h[1])S.slot=null}render();track('station_gewaehlt',{station:i,region:st.r,standorttyp:st.t})}
+function hours(){const st=STATIONS.find(x=>x.id===S.station);return st&&st.t==='schicht'?SHIFT_H:[8*60,19*60+20]}
+function day(d){S.day=d;S.slot=null;render()}
+function slot(t){S.slot=t;render();track('zeitfenster_gewaehlt',{zeit:t})}
+function go(n){
+  const from=S.step;
+  if(n>from){
+    if(from>=1&&from<=3)track('frage_beantwortet',{frage:from,beantwortet:S.ans['q'+from].length>0?'ja':'uebersprungen'});
+    if(from===6)track('warenkorb_weiter',{artikel:count(),wert:+total().toFixed(2)});
+    if(from===8)track('bestellung_abgeschickt',{zustellung:S.del,station:S.station||'haus',wert:+total().toFixed(2),aufpreis:S.del==='home'?SURCHARGE:0});
+  }
+  S.step=n;render();window.scrollTo(0,0);
+  track('schritt_'+n+'_'+STEPN[n],{schritt:n});
+}
+function restart(){Object.assign(S,{step:0,ans:{q1:[],q2:[],q3:[]},chain:null,cat:null,search:'',sel:{},cart:{},del:null,station:null,region:'wien',day:null,slot:null,email:'',bezirk:'',consent:false,done:false});render()}
+function slotDays(){
+  const out=[];const now=new Date();const earliest=new Date(now.getTime()+LEAD_H*3600e3);
+  const wd=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  for(let i=0;i<7&&out.length<6;i++){
+    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+    if(d.getDay()===0)continue;
+    const s=[];
+    const H=hours();for(let m=H[0];m<=H[1];m+=SLOT_MIN){
+      const t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,m);
+      if(t>=earliest)s.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
+    }
+    if(s.length)out.push({k:d.toISOString().slice(0,10),l:`${wd[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.`,s});
+  }
+  if(!S.day&&out.length)S.day=out[0].k;
+  return out;
+}
+track('schritt_0_start',{schritt:0},true);
+fetch('catalog.json').then(r=>r.json()).then(d=>{DATA=d;build();render()}).catch(()=>{$('#app').innerHTML='<p>Katalog konnte nicht geladen werden.</p>'});
+</script>
+</body>
+</html>
